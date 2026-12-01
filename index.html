@@ -77,4 +77,22 @@ function renderAnalytics(){const total=tasks.length,done=tasks.filter(t=>t.done)
 function render(){let content;if(page==="home")content=renderHome();else if(page==="workspace")content=renderWorkspace();else if(page==="tasks")content=renderTasks();else if(page==="notes")content=renderNotes();else if(page==="calendar")content=renderCalendar();else if(["checklists","finance","travel","fitness","clock"].includes(page))content=renderTools(page);else if(page==="ai")content=renderAI();else content=renderAnalytics();$("#main").innerHTML=content;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===(page==="tasks"||page==="notes"||page==="calendar"||["checklists","finance","travel","fitness","clock"].includes(page)?"workspace":page)));updateStreak();if(page==="ai")$("#chatFeed").scrollTop=$("#chatFeed").scrollHeight}
 function addTask(text){if(!text.trim())return;tasks.unshift({id:Date.now(),text:text.trim(),done:false,day:new Date().toISOString().slice(0,10)});save();toast("Task added");render()}
 function botReply(text){const t=text.toLowerCase();if(/plan|day|today|schedule/.test(t))return "Let’s keep it manageable. Try this: 1) Choose your most important task. 2) Set one small next action. 3) Leave space for breaks. Add each action to your To-do list so it’s easy to follow.";if(/task|todo|remember|remind/.test(t))return "I can help you capture it. Open Workspace → To-do and add the task. This prototype stores your tasks on this device.";if(/idea|note|write|thought/.test(t))return "Good ideas deserve a safe place. Open Workspace → Notes and capture the thought in your own words. You can come back to it later.";return "I can help you structure that. What is the outcome you want, and what is the smallest next action you can take? For now, you can save it as a note or task in your workspace."}
-$("#main").addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){page=nav.dataset.page;render();return}const open=e.target.closest("[data-open]");if(open){page=open.dataset.open;render();return}const toggle=e.target.closest("[data-toggle]");if(toggle){const t=tasks.find(x=>x.id==toggle.dataset.toggle);if(t)t.done=!t.done;save();render();return}const del=e.target.closest("[data-delete]");if(del){tasks=tasks.filter(x=>x.id!=del.dataset.delete);save();render();toast("Task deleted");return}const nd=e.target.closest("[data-note-delete]");if(nd){notes=notes.filter(x=>x.id!=nd.dataset.noteDelete);save();render();toast("Note deleted");return}const filter=e.target.closest("[data-filter]");if(filter){const mode=filter.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===filter));const filtered=tasks.filter(t=>mode==="all"||(mode==="open"&&!t.done)||(mode==="done"&&t.done));$("#taskList").innerHTML=filtered.length?`<div class="list">${filtered.map(t=>`<div class="item ${t.done?"done":""}"><button class="check" data-toggle="${t.id}">${t.done?'<span class="ms">check</span>':""}</button><span class="label">${safe(t.text)}</span><button class="delete" data-delete="${t.id}"><span class="ms">
+$("#main").addEventListener("click", e => {
+  const nav=e.target.closest("[data-page]");
+  if(nav){page=nav.dataset.page;render();return;}
+  const open=e.target.closest("[data-open]");
+  if(open){page=open.dataset.open;render();return;}
+  const toggle=e.target.closest("[data-toggle]");
+  if(toggle){const task=tasks.find(item=>String(item.id)===toggle.dataset.toggle);if(task)task.done=!task.done;save();render();return;}
+  const del=e.target.closest("[data-delete]");
+  if(del){tasks=tasks.filter(item=>String(item.id)!==del.dataset.delete);save();render();toast("Task deleted");return;}
+  const noteDelete=e.target.closest("[data-note-delete]");
+  if(noteDelete){notes=notes.filter(item=>String(item.id)!==noteDelete.dataset.noteDelete);save();render();toast("Note deleted");return;}
+  const filter=e.target.closest("[data-filter]");
+  if(filter){
+    const mode=filter.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(button=>button.classList.toggle("active",button===filter));
+    const filtered=tasks.filter(task=>mode==="all"||(mode==="open"&&!task.done)||(mode==="done"&&task.done));
+    const list=$("#taskList");list.innerHTML="";
+    if(!filtered.length){list.innerHTML='<div class="empty">No tasks in this view.</div>';}
+    else {co
